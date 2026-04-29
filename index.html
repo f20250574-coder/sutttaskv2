@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Creator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="js-container"></div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">
+
+        function InputField({label, value, onChange}) {
+            return(
+                <div>
+                    <p>{label}</p>
+                    <input
+                        placeholder={`Enter ${label}`} 
+                        size="30" 
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
+                    />
+                </div>
+            );
+        }
+
+        function EventCard({eventInfo}){
+            return(
+                <div className="EventCard"> {/* Added className here! */}
+                    <h3>{eventInfo.title}</h3>
+                    <div>
+                        <div><strong>Description:</strong> {eventInfo.description}</div>
+                        <div><strong>Date:</strong> {eventInfo.date}</div>
+                        <div><strong>Category:</strong> {eventInfo.category}</div>
+                        <div><strong>Email:</strong> {eventInfo.email}</div>
+                        <div><strong>BITS ID:</strong> {eventInfo.bitsId}</div>
+                    </div>
+                    
+                    {eventInfo.suggestion && (
+                        <div>
+                            <strong>Activity Idea:</strong> {eventInfo.suggestion}
+                        </div>
+                    )}
+                </div>
+            )
+        }
+
+        function Timeline({events}) {
+            return (
+                <>
+                    {events.map((eventInfo) => {
+                        return (
+                            <EventCard
+                                eventInfo={eventInfo}
+                                key={eventInfo.id}
+                            />
+                        );
+                    })}
+                </>
+            );
+        }
+
+        function App(){
+            const [formData, setFormData] = React.useState({
+                title: '', description: '', date: '', category: '', email: '', bitsId: ''
+            });
+
+            const [events, setEvents] = React.useState([]);
+            const [suggestion, setSuggestion] = React.useState('');
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const bitsIdRegex = /^20\d{2}[A-Z0-9]{4}\d{4}[A-Z]$/i; 
+
+            const allFilled = Object.values(formData).every(text => text.trim() !== '');
+            const emailValid = emailRegex.test(formData.email);
+            const bitsIdValid = bitsIdRegex.test(formData.bitsId);
+
+            const isFormValid = allFilled && emailValid && bitsIdValid;
+
+            async function getSuggestion() {
+                try {
+                    const targetUrl = 'https://bored-api.appbrewery.com/random';
+                    const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
+
+                    const response = await fetch(proxyUrl);
+                    
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    
+                    const data = await response.json();
+                    setSuggestion(data.activity);
+                } catch (error) {
+                    setSuggestion("Could not fetch suggestion. Try again!");
+                    console.error("Fetch Error:", error);
+                }
+            }
+
+            function handleSubmit() {
+                setEvents([
+                    ...events, 
+                    { 
+                        ...formData,
+                        suggestion: suggestion,
+                        id: crypto.randomUUID()
+                    }
+                ]);
+
+                setFormData({title: '', description: '', date: '', category: '', email: '', bitsId: ''});
+                setSuggestion(''); 
+            }
+
+            function updateField(field, value) {
+                setFormData({ ...formData, [field]: value });
+            }
+
+            return (
+                <div className="app-container">
+                    <h2>Create Event</h2>
+                    
+                    <InputField label="Title" value={formData.title} onChange={(val) => updateField('title', val)} />
+                    <InputField label="Description" value={formData.description} onChange={(val) => updateField('description', val)} />
+                    <InputField label="Date" value={formData.date} onChange={(val) => updateField('date', val)} />
+                    <InputField label="Category" value={formData.category} onChange={(val) => updateField('category', val)} />
+                    <InputField label="Email" value={formData.email} onChange={(val) => updateField('email', val)} />
+                    <InputField label="BITS ID" value={formData.bitsId} onChange={(val) => updateField('bitsId', val)} />
+                    
+                    <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
+                        <button onClick={getSuggestion}>
+                            Get Suggestion
+                        </button>
+                        <button disabled={!isFormValid} onClick={handleSubmit}>
+                            Add Event
+                        </button>
+                    </div>
+
+                    {suggestion && (
+                        <div style={{ marginTop: '15px' }}>
+                            <strong>Suggestion:</strong> {suggestion}
+                        </div>
+                    )}
+
+                    <Timeline events={events} />
+                </div>
+            );
+        }
+
+        const container = document.querySelector('.js-container');
+        ReactDOM.createRoot(container).render(<App />);
+    </script>
+</body>
+</html>

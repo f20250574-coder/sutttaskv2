@@ -1,0 +1,90 @@
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #FFE8BE;
+  margin: 0;
+  padding: 20px;
+  color: #2c2c2c;
+}
+
+
+.app-container {
+  background-color: #F7DD7D;
+  border-radius: 10px;
+  padding: 25px;
+  max-width: 600px;
+  margin: 0 auto;
+  box-shadow: 0 4px 8px rgba(64, 106, 175, 0.2);
+}
+
+
+h2 {
+  text-align: center;
+  color: #406AAF;
+  margin-bottom: 20px;
+}
+
+p {
+  font-weight: 600;
+  color: #406AAF;
+  margin-bottom: 5px;
+}
+
+input {
+  padding: 8px;
+  border: 2px solid #427AB5;
+  border-radius: 5px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+input:focus {
+  border-color: #406AAF;
+}
+
+button {
+  background-color: #427AB5;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  background-color: #406AAF;
+}
+
+button:disabled {
+  background-color: #a5bcd8;
+  cursor: not-allowed;
+}
+
+div > strong {
+  color: #406AAF;
+}
+
+.EventCard,
+.app-container .event-card {
+  background-color: #FFE8BE;
+  margin-top: 20px;
+  padding: 15px;
+  border-left: 5px solid #406AAF;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(64, 106, 175, 0.15);
+}
+
+.EventCard h3 {
+  color: #427AB5;
+  margin: 0 0 10px 0;
+}
+
+.EventCard div {
+  margin-bottom: 5px;
+}
+
+div[style*="display: flex"] {
+  margin-top: 10px;
+}
